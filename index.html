@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Modern personal expense tracker with real-time charts and data persistence. Track your spending by category with beautiful visualizations.">
+    <meta name="keywords" content="expense tracker, personal finance, budget, money management, spending tracker">
+    <meta name="author" content="Personal Expense Tracker">
+    <meta name="theme-color" content="#667eea">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Personal Expense Tracker">
+    <meta property="og:description" content="Modern personal expense tracker with real-time charts and data persistence.">
+    <meta property="og:image" content="https://via.placeholder.com/1200x630/667eea/ffffff?text=Expense+Tracker">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="Personal Expense Tracker">
+    <meta property="twitter:description" content="Modern personal expense tracker with real-time charts and data persistence.">
+    
+    <title>Personal Expense Tracker</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNCIgZmlsbD0iIzY2N2VlYSIvPgo8cGF0aCBkPSJNMTYgOEMxMi40NiA4IDkuNSAxMC45NiA5LjUgMTQuNVYxNkM5LjUgMTkuNTQgMTIuNDYgMjIuNSAxNiAyMi41QzE5LjU0IDIyLjUgMjIuNSAxOS41NCAyMi41IDE2VjE0LjVDMjIuNSAxMC45NiAxOS41NCA4IDE2IDhaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-wallet"></i> Expense Tracker</h1>
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Budget Section -->
+        <section class="budget-section" id="budgetSection">
+            <div class="card budget-card">
+                <div class="budget-header">
+                    <h3><i class="fas fa-piggy-bank"></i> Monthly Budget</h3>
+                    <button class="budget-toggle-btn" id="budgetToggleBtn" aria-label="Toggle budget settings">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+                <div class="budget-setup" id="budgetSetup">
+                    <div class="form-group">
+                        <label for="budgetAmount">Set Budget (ZMW)</label>
+                        <input type="number" id="budgetAmount" step="0.01" placeholder="Enter monthly budget">
+                    </div>
+                    <button class="save-budget-btn" id="saveBudgetBtn">
+                        <i class="fas fa-save"></i> Save Budget
+                    </button>
+                </div>
+                <div class="budget-display" id="budgetDisplay" style="display: none;">
+                    <div class="budget-stats">
+                        <div class="budget-stat">
+                            <span class="stat-label">Budget</span>
+                            <span class="stat-value" id="budgetTotal">0 ZMW</span>
+                        </div>
+                        <div class="budget-stat">
+                            <span class="stat-label">Spent</span>
+                            <span class="stat-value" id="budgetSpent">0 ZMW</span>
+                        </div>
+                        <div class="budget-stat">
+                            <span class="stat-label">Remaining</span>
+                            <span class="stat-value" id="budgetRemaining">0 ZMW</span>
+                        </div>
+                    </div>
+                    <div class="budget-progress-container">
+                        <div class="budget-progress-bar">
+                            <div class="budget-progress-fill" id="budgetProgressFill"></div>
+                        </div>
+                        <div class="budget-percentage" id="budgetPercentage">0%</div>
+                    </div>
+                    <div class="budget-warning" id="budgetWarning" style="display: none;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Warning: You've used over 80% of your budget!</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analytics & Insights -->
+        <section class="analytics-section" id="analyticsSection">
+            <div class="analytics-grid">
+                <div class="card analytics-card">
+                    <div class="analytics-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="analytics-content">
+                        <span class="analytics-label">This Month</span>
+                        <span class="analytics-value" id="monthlyTotal">0 ZMW</span>
+                    </div>
+                </div>
+                <div class="card analytics-card">
+                    <div class="analytics-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="analytics-content">
+                        <span class="analytics-label">Daily Average</span>
+                        <span class="analytics-value" id="dailyAverage">0 ZMW</span>
+                    </div>
+                </div>
+                <div class="card analytics-card">
+                    <div class="analytics-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="analytics-content">
+                        <span class="analytics-label">Top Category</span>
+                        <span class="analytics-value" id="topCategory">None</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card insight-card">
+                <i class="fas fa-lightbulb"></i>
+                <p class="insight-message" id="insightMessage">Start tracking to see insights!</p>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Left Panel - Input Form -->
+            <section class="input-panel">
+                <div class="card">
+                    <h2><i class="fas fa-plus-circle"></i> Add New Expense</h2>
+                    <form id="expenseForm" class="expense-form">
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <input type="text" id="description" placeholder="e.g., Lunch at restaurant" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="amount">Amount (ZMW)</label>
+                            <input type="number" id="amount" step="0.01" placeholder="0.00" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <select id="category" required>
+                                <option value="">Select category</option>
+                                <option value="Food">🍽️ Food</option>
+                                <option value="Transport">🚗 Transport</option>
+                                <option value="Shopping">🛍️ Shopping</option>
+                                <option value="Bills">📄 Bills</option>
+                                <option value="Other">📦 Other</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="add-btn">
+                            <i class="fas fa-plus"></i> Add Expense
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Summary Card -->
+                <div class="card summary-card">
+                    <h3><i class="fas fa-chart-line"></i> Summary</h3>
+                    <div class="total-amount">
+                        <span class="label">Total Spent:</span>
+                        <span class="amount" id="totalAmount">0.00 ZMW</span>
+                    </div>
+                    <div class="expense-count">
+                        <span class="label">Total Expenses:</span>
+                        <span class="count" id="expenseCount">0</span>
+                    </div>
+                </div>
+
+                <!-- Data Management -->
+                <div class="card data-management-card">
+                    <h3><i class="fas fa-database"></i> Data Management</h3>
+                    <div class="data-actions">
+                        <button class="data-btn" id="importBtn" title="Import data">
+                            <i class="fas fa-upload"></i> Import
+                        </button>
+                        <button class="data-btn" id="exportJsonBtn" title="Export as JSON">
+                            <i class="fas fa-file-code"></i> JSON
+                        </button>
+                        <button class="data-btn danger-btn" id="resetBtn" title="Reset all data">
+                            <i class="fas fa-trash-alt"></i> Reset
+                        </button>
+                    </div>
+                    <input type="file" id="importFile" accept=".json" style="display: none;">
+                </div>
+            </section>
+
+            <!-- Right Panel - Visualization & List -->
+            <section class="visualization-panel">
+                <!-- Trend Chart Section -->
+                <div class="card chart-card">
+                    <h2><i class="fas fa-chart-area"></i> Spending Trend</h2>
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                        <div class="no-data" id="noTrendData">
+                            <i class="fas fa-chart-area"></i>
+                            <p>Add expenses to see your spending trend!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Section -->
+                <div class="card chart-card">
+                    <h2><i class="fas fa-chart-pie"></i> Spending by Category</h2>
+                    <div class="chart-container">
+                        <canvas id="expenseChart"></canvas>
+                        <div class="no-data" id="noDataMessage">
+                            <i class="fas fa-chart-pie"></i>
+                            <p>No expenses yet. Add your first expense to see the chart!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Expense List -->
+                <div class="card expense-list-card">
+                    <div class="list-header">
+                        <h2><i class="fas fa-list"></i> Recent Expenses</h2>
+                        <div class="list-actions">
+                            <button class="filter-btn" id="filterBtn" title="Toggle filters" aria-label="Toggle filters">
+                                <i class="fas fa-filter"></i>
+                            </button>
+                            <button class="export-btn" id="exportBtn" title="Export to CSV" aria-label="Export to CSV">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-options" id="filterOptions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchInput" placeholder="Search expenses..." aria-label="Search expenses">
+                        </div>
+                        
+                        <div class="filter-row">
+                            <select id="categoryFilter" aria-label="Filter by category">
+                                <option value="">All Categories</option>
+                                <option value="Food">🍽️ Food</option>
+                                <option value="Transport">🚗 Transport</option>
+                                <option value="Shopping">🛍️ Shopping</option>
+                                <option value="Bills">📄 Bills</option>
+                                <option value="Other">📦 Other</option>
+                            </select>
+                            
+                            <select id="sortBy" aria-label="Sort by">
+                                <option value="date-desc">Date (Newest)</option>
+                                <option value="date-asc">Date (Oldest)</option>
+                                <option value="amount-desc">Amount (High-Low)</option>
+                                <option value="amount-asc">Amount (Low-High)</option>
+                                <option value="category">Category</option>
+                            </select>
+                        </div>
+                        
+                        <div class="date-range-filter">
+                            <div class="form-group">
+                                <label for="startDate">From</label>
+                                <input type="date" id="startDate" aria-label="Start date">
+                            </div>
+                            <div class="form-group">
+                                <label for="endDate">To</label>
+                                <input type="date" id="endDate" aria-label="End date">
+                            </div>
+                            <button class="clear-dates-btn" id="clearDatesBtn" title="Clear date filter">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="expense-list" id="expenseList">
+                        <div class="empty-state">
+                            <i class="fas fa-receipt"></i>
+                            <p>No expenses recorded yet.</p>
+                            <span>Start by adding your first expense!</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Financial Tips Section -->
+        <footer class="tips-section" id="tipsSection">
+            <div class="card tips-card">
+                <div class="tips-header">
+                    <i class="fas fa-quote-left"></i>
+                    <h3>Financial Tip of the Day</h3>
+                </div>
+                <p class="tip-text" id="tipText">Track your expenses daily to build better financial habits!</p>
+                <button class="next-tip-btn" id="nextTipBtn" aria-label="Show next tip">
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </footer>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
+
+        <!-- Achievement Modal -->
+        <div class="achievement-modal" id="achievementModal" role="dialog" aria-labelledby="achievementTitle">
+            <div class="achievement-content">
+                <div class="achievement-icon" id="achievementIcon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <h3 id="achievementTitle">Achievement Unlocked!</h3>
+                <p id="achievementMessage">Great job on tracking your expenses!</p>
+                <button class="close-achievement-btn" id="closeAchievementBtn" aria-label="Close achievement">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
